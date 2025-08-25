@@ -85,6 +85,7 @@ end)
 local lastTalkingStatus = false
 local lastRadioStatus = false
 local voiceState = "proximity"
+local lastHudHidden = false
 Citizen.CreateThread(function()
 	TriggerEvent('chat:addSuggestion', '/muteply', 'Mutes the player with the specified id', {
 		{ name = "player id", help = "the player to toggle mute" },
@@ -98,12 +99,15 @@ Citizen.CreateThread(function()
 		-- Leave the check here as we don't want to do any of this logic 
 		if GetConvarInt('voice_enableUi', 1) == 1 then
 			local curTalkingStatus = MumbleIsPlayerTalking(PlayerId()) == 1
-			if lastRadioStatus ~= radioPressed or lastTalkingStatus ~= curTalkingStatus then
+			local curHudHidden = IsHudPreferenceSwitchedOn() and not IsHudHidden()
+			if lastRadioStatus ~= radioPressed or lastTalkingStatus ~= curTalkingStatus or lastHudHidden ~= curHudHidden then
 				lastRadioStatus = radioPressed
 				lastTalkingStatus = curTalkingStatus
+				lastHudHidden = curHudHidden
 				sendUIMessage({
 					usingRadio = lastRadioStatus,
-					talking = lastTalkingStatus
+					talking = lastTalkingStatus,
+					uiEnabled = lastHudHidden
 				})
 			end
 		end
